@@ -5,6 +5,7 @@ import svgwrite
 
 
 ROOT = Path(__file__).resolve().parent
+OUTPUT = ROOT / "work/generated"
 
 backgrounds = [
     "#ffffff", # white
@@ -90,7 +91,7 @@ def generate_edaa_svg():
     """
     Generate and save the default logo to file 'edaa.svg'
     """
-    dwg = svgwrite.Drawing(str(ROOT / '../_static/logo/edaa.svg'), (300, 300), debug=True)
+    dwg = svgwrite.Drawing(str(OUTPUT / 'edaa.svg'), (300, 300), debug=True)
     _draw(dwg, COLORS, ON_LIGHT)
     dwg.save(pretty=True)
 
@@ -166,7 +167,7 @@ def generate_project_banner(fname, project, isDarkBackground):
     Hence, the file needs to be post-processed.
     """
     print(project, isDarkBackground)
-    dwg = svgwrite.Drawing(str(ROOT / fname), (304, 304), debug=True)
+    dwg = svgwrite.Drawing(str(OUTPUT / fname), (304, 304), debug=True)
     _draw_project_banner(
         dwg,
         project=project,
@@ -179,10 +180,10 @@ def generate_project_banner(fname, project, isDarkBackground):
 def generate_project_banners(project) -> None:
     if project[2] in [1, 5]:
         for isDarkBackground in [False, True]:
-            fname = f"banners/raw/{project[0]}{project[1]}_{'dark' if isDarkBackground else 'light'}.svg"
+            fname = f"{project[0]}{project[1]}_{'dark' if isDarkBackground else 'light'}.svg"
             generate_project_banner(fname, project, isDarkBackground)
     else:
-        generate_project_banner(f"banners/raw/{project[0]}{project[1]}.svg", project, False)
+        generate_project_banner(f"{project[0]}{project[1]}.svg", project, False)
 
 #---
 
@@ -215,7 +216,7 @@ def generate_backgrounds_svg():
     """
     Generate and save the backgrounds and per-project logo demo to 'backgrounds.svg'.
     """
-    dwg = svgwrite.Drawing(str(ROOT / 'backgrounds.svg'), (1170, 1920), debug=True)
+    dwg = svgwrite.Drawing(str(OUTPUT / 'backgrounds.svg'), (1170, 1920), debug=True)
     for idx, background in enumerate(backgrounds):
         baseoffset=(0, idx*320)
         dwg.add(
@@ -232,7 +233,7 @@ def generate_projects_svg():
     """
     Generate and save the background and per-project banner demo to 'projects.svg'.
     """
-    dwg = svgwrite.Drawing(str(ROOT / 'projects.svg'), (14000, 5700), debug=True)
+    dwg = svgwrite.Drawing(str(OUTPUT / 'projects.svg'), (14000, 5700), debug=True)
     for idx, background in enumerate(backgrounds):
         baseoffset=(idx*2300, 0)
         dwg.add(
