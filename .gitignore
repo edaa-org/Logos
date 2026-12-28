@@ -7,3 +7,6 @@ __pycache__/
 
 # Git files
 !.git*
+
+# Generated logos and banners
+/work/

@@ -5,10 +5,16 @@ on:
     paths:
       - '.github/workflows/Pipeline.yml'
       - '*.py'
+      - 'requirements.txt'
+      - 'run.sh'
+      - 'svgo.config.mjs'
   pull_request:
     paths:
       - '.github/workflows/Pipeline.yml'
       - '*.py'
+      - 'requirements.txt'
+      - 'run.sh'
+      - 'svgo.config.mjs'
   schedule:
       - cron: '0 0 * * 5'
   workflow_dispatch:
@@ -31,14 +37,10 @@ jobs:
         run: |
            python -m pip install --disable-pip-version-check -U -r ./requirements.txt
 
-      - name: Generate EDA² logos
+      - name: Generate EDA² logos and project banners
         id: generate
         run: |
-          mkdir -p ./work/generated
-          mkdir -p ./work/inkscaped
-          mkdir -p ./work/optimized
-
-          python main.py
+          ./run.sh --generate --font
 
       - name: Investigate
         run: |
@@ -48,15 +50,9 @@ jobs:
         uses: addnab/docker-run-action@v3
         with:
           image: pytooling/inkscape:latest
-          options: -v ${{ github.workspace }}/work:/work --workdir /work
+          options: -v ${{ github.workspace }}:/workspace --workdir /workspace
           run: |
-            echo "inkscape: $(inkscape --version) ($(which inkscape))"
-
-            for file in ./generated/*.svg; do
-              echo "Converting '$file' ..."
-
-              xvfb-run inkscape --with-gui --batch-process --actions "select-all:all;ObjectToPath;FitCanvasToSelectionOrDrawing;export-filename:'./inkscaped/$(basename "$item")'; export-do;EditUndo;EditUndo;FileClose;FileQuit" "$item"
-            done
+            ./run.sh --inkscape
 
       - name: Investigate
         run: |
@@ -66,16 +62,17 @@ jobs:
         uses: addnab/docker-run-action@v3
         with:
           image: pytooling/inkscape:latest
-          options: -v ${{ github.workspace }}/work:/work --workdir /work
+          options: -v ${{ github.workspace }}:/workspace --workdir /workspace
           run: |
-            echo "svgo: $(svgo --version) ($(which svgo))"
-
-            for file in ./inkscaped/*.svg; do
-              echo "Optimizing '$file' ..."
-
-              svgo "$file" -o ./optimized/$(basename "$file")
-            done
+            ./run.sh --optimize
 
       - name: Investigate
         run: |
           tree -pashC -I .git .
+
+      - name: 📤 Upload logos and banners
+        uses: actions/upload-artifact@v7
+        with:
+          name: Logos
+          path: work/optimized/*.svg
+          if-no-files-found: error
