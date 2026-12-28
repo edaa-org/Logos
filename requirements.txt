@@ -1,2 +1,2 @@
-pyTooling ~= 10.7
+pyTooling ~= 10.10
 svgwrite ~= 1.4
